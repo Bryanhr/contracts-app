@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.solweb.contracts.dto.ContractRequest;
 import pe.edu.solweb.contracts.dto.ContractResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.Contract;
 import pe.edu.solweb.contracts.entity.ContractStatus;
 import pe.edu.solweb.contracts.entity.Customer;
@@ -32,12 +33,19 @@ public class ContractServiceImpl implements ContractService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ContractResponse> search(ContractStatus status, Long customerId, Validity validity) {
+    public PageResponse<ContractResponse> search(ContractStatus status, Long customerId, Validity validity, int page) {
         LocalDate today = LocalDate.now();
-        return contracts.search(status, customerId).stream()
+        List<ContractResponse> filtered = contracts.search(status, customerId).stream()
                 .filter(contract -> validity == null || validity == contract.validityOn(today))
                 .map(contract -> ContractResponse.from(contract, today))
                 .toList();
+        int size = PageResponse.SIZE;
+        int safePage = Math.max(page, 0);
+        int from = Math.min(safePage * size, filtered.size());
+        int to = Math.min(from + size, filtered.size());
+        List<ContractResponse> items = filtered.subList(from, to);
+        int totalPages = filtered.isEmpty() ? 0 : (int) Math.ceil((double) filtered.size() / size);
+        return new PageResponse<>(items, safePage, size, filtered.size(), totalPages);
     }
 
     @Override
@@ -94,5 +102,15 @@ public class ContractServiceImpl implements ContractService {
                     "The contract start date has already passed; update the start date before uploading the signed document");
         }
         return contract;
+    }
+
+    @Override
+    @Transactional
+    public ContractResponse markAsSigned(Long id) {
+        Contract contract = contracts.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contract " + id + " not found"));
+        contract.setStatus(ContractStatus.SIGNED);
+        contract.setSignedDate(LocalDate.now());
+        return ContractResponse.from(contracts.save(contract), LocalDate.now());
     }
 }

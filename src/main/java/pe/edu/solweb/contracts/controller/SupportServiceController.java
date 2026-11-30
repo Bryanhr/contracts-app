@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.SupportServiceRequest;
 import pe.edu.solweb.contracts.dto.SupportServiceResponse;
 import pe.edu.solweb.contracts.service.SupportServiceService;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/v1/support-services")
@@ -26,8 +26,8 @@ public class SupportServiceController {
     private final SupportServiceService service;
 
     @GetMapping
-    public List<SupportServiceResponse> list() {
-        return service.list();
+    public PageResponse<SupportServiceResponse> list(@RequestParam(defaultValue = "0") int page) {
+        return service.list(page);
     }
 
     @GetMapping("/{id}")

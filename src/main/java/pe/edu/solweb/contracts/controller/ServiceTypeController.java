@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.ServiceTypeRequest;
 import pe.edu.solweb.contracts.dto.ServiceTypeResponse;
 import pe.edu.solweb.contracts.service.ServiceTypeService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/service-types")
@@ -26,8 +26,8 @@ public class ServiceTypeController {
     private final ServiceTypeService service;
 
     @GetMapping
-    public List<ServiceTypeResponse> list() {
-        return service.list();
+    public PageResponse<ServiceTypeResponse> list(@RequestParam(defaultValue = "0") int page) {
+        return service.list(page);
     }
 
     @GetMapping("/{id}")

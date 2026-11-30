@@ -7,13 +7,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.solweb.contracts.dto.CustomerRequest;
 import pe.edu.solweb.contracts.dto.CustomerResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.Customer;
 import pe.edu.solweb.contracts.mappers.CustomerMapper;
 import pe.edu.solweb.contracts.repository.ContractRepository;
 import pe.edu.solweb.contracts.repository.CustomerRepository;
 import pe.edu.solweb.contracts.service.CustomerService;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 @RequiredArgsConstructor
@@ -25,12 +26,13 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CustomerResponse> list(String search) {
+    public PageResponse<CustomerResponse> list(String search, int page) {
         String name = search == null ? "" : search.trim();
-        List<Customer> found = name.isEmpty()
-                ? customers.findAll()
-                : customers.findByBusinessNameContainingIgnoreCase(name);
-        return found.stream().map(CustomerResponse::from).toList();
+        Pageable pageable = PageResponse.pageable(page);
+        Page<Customer> found = name.isEmpty()
+                ? customers.findAll(pageable)
+                : customers.findByBusinessNameContainingIgnoreCase(name, pageable);
+        return PageResponse.from(found.map(CustomerResponse::from));
     }
 
     @Override

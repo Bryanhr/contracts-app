@@ -4,11 +4,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.TemplateRequest;
 import pe.edu.solweb.contracts.dto.TemplateResponse;
 import pe.edu.solweb.contracts.service.TemplateService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/templates")
@@ -18,8 +17,10 @@ public class TemplateController {
     private final TemplateService service;
 
     @GetMapping
-    public List<TemplateResponse> list(@RequestParam(required = false) Long planId) {
-        return service.list(planId);
+    public PageResponse<TemplateResponse> list(
+            @RequestParam(required = false) Long planId,
+            @RequestParam(defaultValue = "0") int page) {
+        return service.list(planId, page);
     }
 
     @PostMapping

@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.solweb.contracts.dto.ContractResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.Contract;
 import pe.edu.solweb.contracts.entity.ContractStatus;
 import pe.edu.solweb.contracts.entity.Customer;
@@ -50,7 +51,7 @@ class ContractServiceImplTest {
         Contract unsigned = contract(3L, ContractStatus.GENERATED, today.minusDays(5), today.plusDays(40));
         when(contracts.search(null, null)).thenReturn(List.of(active, expiring, unsigned));
 
-        List<Long> found = service.search(null, null, Validity.ACTIVE).stream()
+        List<Long> found = service.search(null, null, Validity.ACTIVE, 0).items().stream()
                 .map(ContractResponse::id)
                 .toList();
 

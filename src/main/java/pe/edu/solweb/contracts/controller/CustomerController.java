@@ -6,9 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.solweb.contracts.dto.CustomerRequest;
 import pe.edu.solweb.contracts.dto.CustomerResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.service.CustomerService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/customers")
@@ -18,8 +17,10 @@ public class CustomerController {
     private final CustomerService service;
 
     @GetMapping
-    public List<CustomerResponse> list(@RequestParam(required = false) String search) {
-        return service.list(search);
+    public PageResponse<CustomerResponse> list(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page) {
+        return service.list(search, page);
     }
 
     @GetMapping("/{id}")

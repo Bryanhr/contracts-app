@@ -8,6 +8,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pe.edu.solweb.contracts.dto.ContractResponse;
 import pe.edu.solweb.contracts.dto.CustomerResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.ContractStatus;
 import pe.edu.solweb.contracts.entity.Validity;
 import pe.edu.solweb.contracts.repository.ContractRepository;
@@ -23,6 +24,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.never;
@@ -63,7 +65,7 @@ class ResourceControllerTest {
 
     @Test
     void customerLookupUpdateAndDeleteUseTheIdPath() throws Exception {
-        when(customers.list(nullable(String.class))).thenReturn(List.of());
+        when(customers.list(nullable(String.class), anyInt())).thenReturn(new PageResponse<>(List.of(), 0, 8, 0, 0));
         when(customers.get(5L)).thenReturn(customer());
         when(customers.update(eq(5L), any())).thenReturn(customer());
 
@@ -71,7 +73,7 @@ class ResourceControllerTest {
                 .andExpect(status().isOk());
         mvc.perform(get("/api/v1/customers").param("search", "Andino"))
                 .andExpect(status().isOk());
-        verify(customers).list("Andino");
+        verify(customers).list("Andino", 0);
         mvc.perform(get("/api/v1/customers/5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(5));
@@ -91,8 +93,8 @@ class ResourceControllerTest {
     @Test
     void contractIdPathDoesNotFallThroughToTheSearch() throws Exception {
         when(contracts.get(3L)).thenReturn(contract());
-        when(contracts.search(ContractStatus.GENERATED, null, null)).thenReturn(List.of());
-        when(contracts.search(null, null, Validity.ACTIVE)).thenReturn(List.of());
+        when(contracts.search(ContractStatus.GENERATED, null, null, 0)).thenReturn(new PageResponse<>(List.of(), 0, 8, 0, 0));
+        when(contracts.search(null, null, Validity.ACTIVE, 0)).thenReturn(new PageResponse<>(List.of(), 0, 8, 0, 0));
 
         mvc.perform(get("/api/v1/contracts/3"))
                 .andExpect(status().isOk())
@@ -103,9 +105,9 @@ class ResourceControllerTest {
                 .andExpect(status().isOk());
 
         verify(contracts).get(3L);
-        verify(contracts, never()).search(any(), eq(3L), any());
-        verify(contracts).search(ContractStatus.GENERATED, null, null);
-        verify(contracts).search(null, null, Validity.ACTIVE);
+        verify(contracts, never()).search(any(), eq(3L), any(), anyInt());
+        verify(contracts).search(ContractStatus.GENERATED, null, null, 0);
+        verify(contracts).search(null, null, Validity.ACTIVE, 0);
     }
 
     private static CustomerResponse customer() {

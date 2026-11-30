@@ -1,13 +1,12 @@
 package pe.edu.solweb.contracts.service;
 
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.PlanServiceAddRequest;
 import pe.edu.solweb.contracts.dto.PlanServiceResponse;
 import pe.edu.solweb.contracts.dto.PlanServiceUpdateRequest;
 
-import java.util.List;
-
 public interface PlanSupportServiceService {
-    List<PlanServiceResponse> list(Long planId);
+    PageResponse<PlanServiceResponse> list(Long planId, int page);
 
     PlanServiceResponse add(Long planId, PlanServiceAddRequest request);
 

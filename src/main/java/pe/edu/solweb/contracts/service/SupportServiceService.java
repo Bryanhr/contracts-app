@@ -1,13 +1,12 @@
 package pe.edu.solweb.contracts.service;
 
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.SupportServiceRequest;
 import pe.edu.solweb.contracts.dto.SupportServiceResponse;
 import pe.edu.solweb.contracts.entity.SupportService;
 
-import java.util.List;
-
 public interface SupportServiceService {
-    List<SupportServiceResponse> list();
+    PageResponse<SupportServiceResponse> list(int page);
 
     SupportServiceResponse get(Long id);
 

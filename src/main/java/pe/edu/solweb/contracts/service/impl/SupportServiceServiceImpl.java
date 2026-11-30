@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.SupportServiceRequest;
 import pe.edu.solweb.contracts.dto.SupportServiceResponse;
 import pe.edu.solweb.contracts.entity.ServiceType;
@@ -13,8 +14,6 @@ import pe.edu.solweb.contracts.repository.PlanSupportServiceRepository;
 import pe.edu.solweb.contracts.repository.ServiceTypeRepository;
 import pe.edu.solweb.contracts.repository.SupportServiceRepository;
 import pe.edu.solweb.contracts.service.SupportServiceService;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -26,8 +25,8 @@ public class SupportServiceServiceImpl implements SupportServiceService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SupportServiceResponse> list() {
-        return repository.findAll().stream().map(SupportServiceResponse::from).toList();
+    public PageResponse<SupportServiceResponse> list(int page) {
+        return PageResponse.from(repository.findAll(PageResponse.pageable(page)).map(SupportServiceResponse::from));
     }
 
     @Override
