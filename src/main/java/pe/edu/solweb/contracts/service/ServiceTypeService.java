@@ -1,12 +1,11 @@
 package pe.edu.solweb.contracts.service;
 
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.ServiceTypeRequest;
 import pe.edu.solweb.contracts.dto.ServiceTypeResponse;
 
-import java.util.List;
-
 public interface ServiceTypeService {
-    List<ServiceTypeResponse> list();
+    PageResponse<ServiceTypeResponse> list(int page);
 
     ServiceTypeResponse get(Long id);
 

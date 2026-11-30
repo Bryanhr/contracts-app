@@ -17,6 +17,7 @@ import pe.edu.solweb.contracts.controller.AuthController;
 import pe.edu.solweb.contracts.controller.CustomerController;
 import pe.edu.solweb.contracts.controller.PlanController;
 import pe.edu.solweb.contracts.controller.UserController;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.UserResponse;
 import pe.edu.solweb.contracts.entity.User;
 import pe.edu.solweb.contracts.repository.UserRepository;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.when;
@@ -94,7 +96,7 @@ class SecurityAccessTest {
 
     @Test
     void aProtectedRouteAcceptsTheIssuedToken() throws Exception {
-        when(customers.list(nullable(String.class))).thenReturn(List.of());
+        when(customers.list(nullable(String.class), anyInt())).thenReturn(new PageResponse<>(List.of(), 0, 8, 0, 0));
 
         mvc.perform(get("/api/v1/customers").header("Authorization", "Bearer " + tokens.issue("admin@empresa.pe").token()))
                 .andExpect(status().isOk());
@@ -114,7 +116,7 @@ class SecurityAccessTest {
 
     @Test
     void aCatalogStaysPublic() throws Exception {
-        when(plans.list()).thenReturn(List.of());
+        when(plans.list(anyInt())).thenReturn(new PageResponse<>(List.of(), 0, 8, 0, 0));
 
         mvc.perform(get("/api/v1/plans"))
                 .andExpect(status().isOk());
@@ -122,7 +124,7 @@ class SecurityAccessTest {
 
     @Test
     void logoutRejectsTheSameTokenAfterwards() throws Exception {
-        when(customers.list(nullable(String.class))).thenReturn(List.of());
+        when(customers.list(nullable(String.class), anyInt())).thenReturn(new PageResponse<>(List.of(), 0, 8, 0, 0));
         String closed = tokens.issue("admin@empresa.pe").token();
         String stillOpen = tokens.issue("gerente@empresa.pe").token();
 

@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.TemplateRequest;
 import pe.edu.solweb.contracts.dto.TemplateResponse;
 import pe.edu.solweb.contracts.entity.Plan;
@@ -13,8 +14,10 @@ import pe.edu.solweb.contracts.mappers.TemplateMapper;
 import pe.edu.solweb.contracts.repository.TemplateRepository;
 import pe.edu.solweb.contracts.service.PlanService;
 import pe.edu.solweb.contracts.service.TemplateService;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
 @RequiredArgsConstructor
@@ -26,11 +29,12 @@ public class TemplateServiceImpl implements TemplateService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TemplateResponse> list(Long planId) {
-        List<Template> found = planId == null
-                ? templates.findAllByOrderByIdAsc()
-                : templates.findByPlanIdOrderByIdAsc(planId);
-        return found.stream().map(TemplateResponse::from).toList();
+    public PageResponse<TemplateResponse> list(Long planId, int page) {
+        Pageable pageable = PageRequest.of(Math.max(page, 0), PageResponse.SIZE, Sort.by("id").ascending());
+        Page<Template> found = planId == null
+                ? templates.findAll(pageable)
+                : templates.findByPlanId(planId, pageable);
+        return PageResponse.from(found.map(TemplateResponse::from));
     }
 
     @Override

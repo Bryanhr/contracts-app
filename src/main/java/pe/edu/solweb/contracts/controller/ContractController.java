@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.solweb.contracts.dto.ContractRequest;
 import pe.edu.solweb.contracts.dto.ContractResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.Contract;
 import pe.edu.solweb.contracts.entity.ContractStatus;
 import pe.edu.solweb.contracts.entity.PlanSupportService;
@@ -48,10 +49,11 @@ public class ContractController {
     private final PlanSupportServiceRepository planSupportServices;
 
     @GetMapping
-    public List<ContractResponse> list(@RequestParam(required = false) ContractStatus status,
-                                       @RequestParam(required = false) Long customerId,
-                                       @RequestParam(required = false) Validity validity) {
-        return service.search(status, customerId, validity);
+    public PageResponse<ContractResponse> list(@RequestParam(required = false) ContractStatus status,
+                                               @RequestParam(required = false) Long customerId,
+                                               @RequestParam(required = false) Validity validity,
+                                               @RequestParam(defaultValue = "0") int page) {
+        return service.search(status, customerId, validity, page);
     }
 
     @GetMapping("/{id}")
@@ -150,9 +152,7 @@ public class ContractController {
                     "Falla al subir el archivo al servicio externo de almacenamiento");
         }
 
-        contract.setStatus(ContractStatus.SIGNED);
-        contract.setSignedDate(LocalDate.now());
-        contractRepository.save(contract);
+        service.markAsSigned(id);
 
         return ResponseEntity.ok(Map.of(
                 "contractId", id,

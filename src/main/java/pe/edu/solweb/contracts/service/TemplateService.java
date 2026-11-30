@@ -1,13 +1,12 @@
 package pe.edu.solweb.contracts.service;
 
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.TemplateRequest;
 import pe.edu.solweb.contracts.dto.TemplateResponse;
 
-import java.util.List;
-
 public interface TemplateService {
 
-    List<TemplateResponse> list(Long planId);
+    PageResponse<TemplateResponse> list(Long planId, int page);
 
     TemplateResponse create(TemplateRequest request);
 

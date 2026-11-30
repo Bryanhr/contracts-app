@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.PlanServiceAddRequest;
 import pe.edu.solweb.contracts.dto.PlanServiceResponse;
 import pe.edu.solweb.contracts.dto.PlanServiceUpdateRequest;
@@ -16,8 +17,6 @@ import pe.edu.solweb.contracts.service.PlanService;
 import pe.edu.solweb.contracts.service.PlanSupportServiceService;
 import pe.edu.solweb.contracts.service.SupportServiceService;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class PlanSupportServiceServiceImpl implements PlanSupportServiceService {
@@ -28,9 +27,9 @@ public class PlanSupportServiceServiceImpl implements PlanSupportServiceService 
 
     @Override
     @Transactional(readOnly = true)
-    public List<PlanServiceResponse> list(Long planId) {
+    public PageResponse<PlanServiceResponse> list(Long planId, int page) {
         planService.find(planId);
-        return repository.findByPlanId(planId).stream().map(PlanServiceResponse::from).toList();
+        return PageResponse.from(repository.findByPlanId(planId, PageResponse.pageable(page)).map(PlanServiceResponse::from));
     }
 
     @Override

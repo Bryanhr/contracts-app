@@ -497,7 +497,7 @@
           "script": {
             "exec": [
               "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Returns a list\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+              "pm.test(\"Returns a page\", () => { const p = pm.response.json(); pm.expect(p.items).to.be.an(\"array\").that.is.not.empty; pm.expect(p.size).to.eql(8); pm.expect(p.page).to.eql(0); });"
             ],
             "type": "text/javascript"
           }
@@ -528,7 +528,7 @@
           "script": {
             "exec": [
               "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Every name contains the search\", () => { const id = Number(pm.collectionVariables.get(\"customerId\")); const list = pm.response.json(); pm.expect(list.some(c => c.id === id)).to.eql(true); list.forEach(c => pm.expect(c.businessName.toLowerCase()).to.include(\"soporte andino\")); });"
+              "pm.test(\"Every name contains the search\", () => { const id = Number(pm.collectionVariables.get(\"customerId\")); const list = pm.response.json().items; pm.expect(list.some(c => c.id === id)).to.eql(true); list.forEach(c => pm.expect(c.businessName.toLowerCase()).to.include(\"soporte andino\")); });"
             ],
             "type": "text/javascript"
           }
@@ -714,7 +714,7 @@
           "script": {
             "exec": [
               "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Only that plan\", () => { const pid = Number(pm.collectionVariables.get(\"planId\")); const list = pm.response.json(); pm.expect(list).to.not.be.empty; list.forEach(t => pm.expect(t.planId).to.eql(pid)); });"
+              "pm.test(\"Only that plan\", () => { const pid = Number(pm.collectionVariables.get(\"planId\")); const list = pm.response.json().items; pm.expect(list).to.not.be.empty; list.forEach(t => pm.expect(t.planId).to.eql(pid)); });"
             ],
             "type": "text/javascript"
           }
@@ -835,7 +835,7 @@
           "script": {
             "exec": [
               "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"All GENERATED\", () => { const list = pm.response.json(); pm.expect(list).to.not.be.empty; list.forEach(k => pm.expect(k.status).to.eql(\"GENERATED\")); });"
+              "pm.test(\"All GENERATED\", () => { const list = pm.response.json().items; pm.expect(list).to.not.be.empty; list.forEach(k => pm.expect(k.status).to.eql(\"GENERATED\")); });"
             ],
             "type": "text/javascript"
           }
@@ -977,7 +977,7 @@
           "script": {
             "exec": [
               "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Returns a list\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+              "pm.test(\"Returns a page\", () => { const p = pm.response.json(); pm.expect(p.items).to.be.an(\"array\").that.is.not.empty; pm.expect(p.size).to.eql(8); });"
             ],
             "type": "text/javascript"
           }
@@ -1090,7 +1090,7 @@
           "script": {
             "exec": [
               "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Unsigned contract is not active\", () => { const id = Number(pm.collectionVariables.get(\"contractId\")); const list = pm.response.json(); pm.expect(list.find(k => k.id === id)).to.eql(undefined); list.forEach(k => pm.expect(k.validity).to.eql(\"ACTIVE\")); });"
+              "pm.test(\"Unsigned contract is not active\", () => { const id = Number(pm.collectionVariables.get(\"contractId\")); const list = pm.response.json().items; pm.expect(list.find(k => k.id === id)).to.eql(undefined); list.forEach(k => pm.expect(k.validity).to.eql(\"ACTIVE\")); });"
             ],
             "type": "text/javascript"
           }
@@ -1972,7 +1972,7 @@
           "script": {
             "exec": [
               "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Lists the associated service\", () => { const id = Number(pm.collectionVariables.get(\"supportServiceId\")); const l = pm.response.json().find(x => x.supportServiceId === id); pm.expect(l).to.not.be.undefined; pm.expect(l.monthlyLimit).to.eql(10); });"
+              "pm.test(\"Lists the associated service\", () => { const id = Number(pm.collectionVariables.get(\"supportServiceId\")); const l = pm.response.json().items.find(x => x.supportServiceId === id); pm.expect(l).to.not.be.undefined; pm.expect(l.monthlyLimit).to.eql(10); });"
             ],
             "type": "text/javascript"
           }
@@ -2345,7 +2345,9 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));\nconst plans = pm.response.json();\npm.collectionVariables.set(\"planSeedId\", plans[0].id);"
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const plans = pm.response.json().items;",
+              "pm.collectionVariables.set(\"planSeedId\", plans[0].id);"
             ],
             "type": "text/javascript"
           }

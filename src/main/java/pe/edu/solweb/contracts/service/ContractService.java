@@ -2,15 +2,14 @@ package pe.edu.solweb.contracts.service;
 
 import pe.edu.solweb.contracts.dto.ContractRequest;
 import pe.edu.solweb.contracts.dto.ContractResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.Contract;
 import pe.edu.solweb.contracts.entity.ContractStatus;
 import pe.edu.solweb.contracts.entity.Validity;
 
-import java.util.List;
-
 public interface ContractService {
 
-    List<ContractResponse> search(ContractStatus status, Long customerId, Validity validity);
+    PageResponse<ContractResponse> search(ContractStatus status, Long customerId, Validity validity, int page);
 
     ContractResponse get(Long id);
 
@@ -21,4 +20,6 @@ public interface ContractService {
     void delete(Long id);
 
     Contract findReadyToSign(Long id);
+
+    ContractResponse markAsSigned(Long id);
 }

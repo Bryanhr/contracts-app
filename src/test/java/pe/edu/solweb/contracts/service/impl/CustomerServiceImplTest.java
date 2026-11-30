@@ -5,14 +5,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.Customer;
 import pe.edu.solweb.contracts.mappers.CustomerMapper;
 import pe.edu.solweb.contracts.repository.ContractRepository;
 import pe.edu.solweb.contracts.repository.CustomerRepository;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,12 +39,13 @@ class CustomerServiceImplTest {
         customer.setId(1L);
         customer.setBusinessName("Soporte Andino SAC");
         customer.setRuc("20123456789");
-        when(customers.findByBusinessNameContainingIgnoreCase("andino")).thenReturn(List.of(customer));
+        when(customers.findByBusinessNameContainingIgnoreCase(eq("andino"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(customer)));
 
-        var found = service.list("  andino ");
+        PageResponse<pe.edu.solweb.contracts.dto.CustomerResponse> found = service.list("  andino ", 0);
 
-        assertEquals(1, found.size());
-        assertEquals("Soporte Andino SAC", found.getFirst().businessName());
-        verify(customers).findByBusinessNameContainingIgnoreCase("andino");
+        assertEquals(1, found.items().size());
+        assertEquals("Soporte Andino SAC", found.items().getFirst().businessName());
+        verify(customers).findByBusinessNameContainingIgnoreCase(eq("andino"), any(Pageable.class));
     }
 }

@@ -2,13 +2,12 @@ package pe.edu.solweb.contracts.service;
 
 import pe.edu.solweb.contracts.dto.CustomerRequest;
 import pe.edu.solweb.contracts.dto.CustomerResponse;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.entity.Customer;
-
-import java.util.List;
 
 public interface CustomerService {
 
-    List<CustomerResponse> list(String search);
+    PageResponse<CustomerResponse> list(String search, int page);
 
     CustomerResponse get(Long id);
 

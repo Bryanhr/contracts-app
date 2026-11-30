@@ -12,12 +12,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import pe.edu.solweb.contracts.dto.PageResponse;
 import pe.edu.solweb.contracts.dto.PlanServiceAddRequest;
 import pe.edu.solweb.contracts.dto.PlanServiceResponse;
 import pe.edu.solweb.contracts.dto.PlanServiceUpdateRequest;
 import pe.edu.solweb.contracts.service.PlanSupportServiceService;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/v1/plans/{planId}/services")
@@ -27,8 +27,10 @@ public class PlanSupportServiceController {
     private final PlanSupportServiceService service;
 
     @GetMapping
-    public List<PlanServiceResponse> list(@PathVariable Long planId) {
-        return service.list(planId);
+    public PageResponse<PlanServiceResponse> list(
+            @PathVariable Long planId,
+            @RequestParam(defaultValue = "0") int page) {
+        return service.list(planId, page);
     }
 
     @PostMapping
